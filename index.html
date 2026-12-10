@@ -989,8 +989,7 @@
       .countdown { gap: 8px; }
 
       .env-perspective { width: 280px; height: 198px; }
-      .env-seal { width: 60px; height: 60px; }
-      .env-seal-text { font-size: 1.05rem; }
+      .env-seal-text { font-size: 0.9rem; }
       .env-guest-name-text { font-size: 1rem; }
 
       .env.phase-rise .env-letter {
@@ -1665,8 +1664,8 @@
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 15;
-      width: 84px;
-      height: 84px;
+      width: clamp(52px, 18%, 84px);
+      height: clamp(52px, 18%, 84px);
       transition: opacity 0.5s ease 0.1s, transform 0.6s cubic-bezier(0.6, -0.5, 0.4, 1.5) 0.1s;
     }
     .env.opened .env-seal {
@@ -1722,7 +1721,7 @@
     }
     .env-seal-text {
       font-family: var(--font-display);
-      font-size: 1.35rem;
+      font-size: clamp(0.9rem, 4vw, 1.35rem);
       font-weight: 500;
       color: #2C2318;
       letter-spacing: 0.1em;
