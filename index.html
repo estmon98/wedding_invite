@@ -725,36 +725,6 @@
       opacity: 0.85;
     }
 
-    /* ── Background Music Toggle ── */
-    .music-toggle {
-      position: fixed;
-      bottom: 24px;
-      left: 24px;
-      z-index: 999;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--color-white);
-      border: 1px solid var(--color-divider);
-      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
-      font-size: 1.1rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.6s, transform 0.6s, box-shadow 0.3s;
-      pointer-events: none;
-    }
-    .music-toggle.visible {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-    .music-toggle:hover {
-      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-    }
 
     /* ── Timeline Photos ── */
     .timeline-photo {
@@ -1031,7 +1001,6 @@
       .calendar-actions { flex-direction: column; align-items: center; }
       .calendar-btn { width: 100%; max-width: 280px; justify-content: center; }
       .timeline-photo { width: 56px; height: 56px; }
-      .music-toggle { bottom: 16px; left: 16px; width: 40px; height: 40px; font-size: 1rem; }
     }
 
     /* Safe area for notched phones */
@@ -1063,7 +1032,7 @@
       .env-hint-wrap { opacity: 1; animation: none; }
       .env-intro { opacity: 1; animation: none; }
       .env-particle { display: none; }
-      .leaf { display: none; }
+      .sparkle { display: none; }
     }
 
     /* ── Spotify Embed ── */
@@ -1876,42 +1845,33 @@
     .env-sound-toggle:hover { background: rgba(255,252,247,0.85); border-color: rgba(184,150,62,0.3); }
 
     /* Falling leaves — varied shapes and colors */
-    .leaf-container {
+    .sparkle-container {
       position: fixed;
       inset: 0;
       z-index: 10000;
       pointer-events: none;
       overflow: hidden;
     }
-    .leaf {
+    .sparkle {
       position: absolute;
-      top: -40px;
+      border-radius: 50%;
       opacity: 0;
-      animation: leafDrift linear forwards;
+      animation: sparkleBurst ease-out forwards;
     }
-    @keyframes leafDrift {
-      0%   { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.8); }
-      8%   { opacity: 0.7; }
-      25%  { transform: translate(30px, 25vh) rotate(90deg) scale(1); }
-      50%  { transform: translate(-20px, 50vh) rotate(200deg) scale(0.95); }
-      75%  { transform: translate(15px, 75vh) rotate(310deg) scale(0.85); opacity: 0.3; }
-      100% { transform: translate(-10px, 105vh) rotate(400deg) scale(0.7); opacity: 0; }
+    .sparkle.star {
+      border-radius: 0;
+      background: none !important;
     }
-    @keyframes leafDrift2 {
-      0%   { opacity: 0; transform: translate(0, 0) rotate(10deg) scale(0.7); }
-      10%  { opacity: 0.6; }
-      30%  { transform: translate(-25px, 30vh) rotate(120deg) scale(1.05); }
-      55%  { transform: translate(35px, 55vh) rotate(230deg) scale(0.9); }
-      80%  { transform: translate(-15px, 80vh) rotate(330deg) scale(0.8); opacity: 0.25; }
-      100% { transform: translate(20px, 108vh) rotate(420deg) scale(0.65); opacity: 0; }
+    @keyframes sparkleBurst {
+      0%   { opacity: 0; transform: translate(0, 0) scale(0); }
+      10%  { opacity: 1; transform: translate(var(--sx1), var(--sy1)) scale(1.2); }
+      30%  { opacity: var(--s-peak, 0.9); transform: translate(var(--sx2), var(--sy2)) scale(1); }
+      70%  { opacity: 0.4; transform: translate(var(--sx3), var(--sy3)) scale(0.6); }
+      100% { opacity: 0; transform: translate(var(--sx4), var(--sy4)) scale(0); }
     }
-    @keyframes leafDrift3 {
-      0%   { opacity: 0; transform: translate(0, 0) rotate(-15deg) scale(0.9); }
-      7%   { opacity: 0.55; }
-      20%  { transform: translate(40px, 20vh) rotate(80deg) scale(1.1); }
-      45%  { transform: translate(-30px, 45vh) rotate(180deg) scale(1); }
-      70%  { transform: translate(20px, 70vh) rotate(290deg) scale(0.8); opacity: 0.3; }
-      100% { transform: translate(-5px, 103vh) rotate(380deg) scale(0.6); opacity: 0; }
+    @keyframes sparkleGlow {
+      0%, 100% { filter: brightness(1); }
+      50%      { filter: brightness(1.8); }
     }
 
     /* ── Visual Realism Enhancements ── */
@@ -2089,7 +2049,7 @@
 
   <button class="env-sound-toggle" id="envSoundToggle" title="Sonido">🔇</button>
 </div>
-<div class="leaf-container" id="leafContainer"></div>
+<div class="sparkle-container" id="sparkleContainer"></div>
 
 <!-- Navigation -->
 <nav class="nav" id="navbar">
@@ -2433,10 +2393,6 @@
   <img id="lightboxImg" src="" alt="Foto ampliada">
 </div>
 
-<audio id="bgMusic" loop preload="auto">
-  <source src="music/bg-music.mp3" type="audio/mpeg">
-</audio>
-<button class="music-toggle" id="musicToggle" aria-label="Música" title="Música">🎵</button>
 
 <script>
 (function() {
@@ -2645,27 +2601,9 @@
       setTimeout(function() {
         overlay.classList.add('dismissed');
         document.body.style.overflow = '';
-        document.getElementById('leafContainer').innerHTML = '';
+        document.getElementById('sparkleContainer').innerHTML = '';
       }, 1800);
 
-      // Step 4: start music + show toggle
-      setTimeout(function() {
-        var bgMusic = document.getElementById('bgMusic');
-        var toggle = document.getElementById('musicToggle');
-        if (bgMusic) {
-          bgMusic.volume = 0;
-          bgMusic.play().then(function() {
-            var fade = setInterval(function() {
-              if (bgMusic.volume < 0.3) {
-                bgMusic.volume = Math.min(bgMusic.volume + 0.015, 0.3);
-              } else {
-                clearInterval(fade);
-              }
-            }, 100);
-          }).catch(function() {});
-        }
-        if (toggle) toggle.classList.add('visible');
-      }, 2300);
     }
 
     overlay.addEventListener('click', function(e) {
@@ -2688,7 +2626,7 @@
       // Phase 1: seal breaks + flap opens
       playSealBreak();
       env.classList.add('opened');
-      spawnLeaves();
+      spawnSparkles();
 
       // Phase 2: after flap opens, letter rises to center
       setTimeout(function() {
@@ -2712,42 +2650,68 @@
     document.body.style.overflow = 'hidden';
   }
 
-  /* ── Leaves (varied drift animations) ── */
-  function spawnLeaves() {
-    var container = document.getElementById('leafContainer');
-    var greens = ['#3A5A3E','#4A6B4E','#6B8F6F','#8BA88D','#5C7A5E','#A3B396','#7A8B6F','#9BB89D','#4E6E52'];
-    var drifts = ['leafDrift','leafDrift2','leafDrift3'];
+  /* ── Gold sparkle burst from seal ── */
+  function spawnSparkles() {
+    var container = document.getElementById('sparkleContainer');
+    var seal = document.querySelector('.env-seal');
+    if (!seal) return;
 
-    var svgPaths = [
-      'M12 2C9 5 4 8 2 12c2 1 5 1 7 0-1 3-4 6-7 8 4 0 8-2 10-5 1 3 1 6 0 9 2-3 3-7 3-10 3 2 6 3 9 3-3-2-6-5-7-8 2 1 5 0 7-1C20 5 16 3 12 2z',
-      'M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z',
-      'M6 21c2-4 2-8 1-12 3 3 7 5 11 5-3-2-5-5-6-9 3 2 6 3 10 3-4-2-7-6-8-10 0 5-2 9-5 12C7 7 5 4 4 1 4 5 3 9 2 13c2-1 4-1 6 0-2 3-3 6-2 8z',
-      'M11 2C8 5 5 7 2 10c3 1 5 1 7-1 0 4-2 7-5 10 4-1 7-4 9-7 0 3 1 6 1 9 1-3 2-7 1-10 3 2 6 3 9 2-3-1-5-4-6-7 2 1 5 0 6-1-2-3-6-6-8-7C13 3 12 2 11 2z'
-    ];
+    var rect = seal.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
 
-    for (var i = 0; i < 30; i++) {
-      var leaf = document.createElement('div');
-      leaf.className = 'leaf';
-      leaf.style.left = (3 + Math.random() * 94) + '%';
-      var duration = 5 + Math.random() * 6;
-      var drift = drifts[Math.floor(Math.random() * drifts.length)];
-      leaf.style.animationName = drift;
-      leaf.style.animationDuration = duration + 's';
-      leaf.style.animationDelay = (Math.random() * 3) + 's';
+    var golds = ['#EDDA8A','#D4B86A','#C9A84C','#E8D07A','#F5E6A3','#B8963E','#FFF8E1','#FFE082'];
 
-      var color = greens[Math.floor(Math.random() * greens.length)];
-      var size = 12 + Math.random() * 16;
-      var path = svgPaths[Math.floor(Math.random() * svgPaths.length)];
-      var leafOpacity = 0.35 + Math.random() * 0.3;
+    for (var i = 0; i < 45; i++) {
+      var spark = document.createElement('div');
+      var angle = (Math.PI * 2 * i / 45) + (Math.random() - 0.5) * 0.8;
+      var dist = 80 + Math.random() * 220;
+      var distFar = dist + 40 + Math.random() * 80;
 
-      leaf.innerHTML = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24"><path d="' + path + '" fill="' + color + '" opacity="' + leafOpacity + '"/></svg>';
-      container.appendChild(leaf);
+      var x1 = Math.cos(angle) * dist * 0.25;
+      var y1 = Math.sin(angle) * dist * 0.25;
+      var x2 = Math.cos(angle) * dist * 0.6;
+      var y2 = Math.sin(angle) * dist * 0.6;
+      var x3 = Math.cos(angle) * dist;
+      var y3 = Math.sin(angle) * dist + 30 + Math.random() * 40;
+      var x4 = Math.cos(angle) * distFar;
+      var y4 = Math.sin(angle) * distFar + 60 + Math.random() * 60;
+
+      var size = 2 + Math.random() * 4;
+      var color = golds[Math.floor(Math.random() * golds.length)];
+      var peak = 0.6 + Math.random() * 0.4;
+      var duration = 1.8 + Math.random() * 2.2;
+      var delay = Math.random() * 0.4;
+
+      var isStar = Math.random() < 0.3;
+      spark.className = 'sparkle' + (isStar ? ' star' : '');
+
+      if (isStar) {
+        var starSize = 6 + Math.random() * 8;
+        spark.innerHTML = '<svg width="' + starSize + '" height="' + starSize + '" viewBox="0 0 24 24">' +
+          '<path d="M12 0L14 9L24 12L14 15L12 24L10 15L0 12L10 9Z" fill="' + color + '" opacity="' + peak + '"/></svg>';
+      }
+
+      spark.style.cssText =
+        'left:' + cx + 'px;top:' + cy + 'px;' +
+        'width:' + size + 'px;height:' + size + 'px;' +
+        'background:' + (isStar ? 'none' : color) + ';' +
+        'box-shadow:' + (isStar ? 'none' : '0 0 ' + (size * 2) + 'px ' + color) + ';' +
+        '--s-peak:' + peak + ';' +
+        '--sx1:' + x1 + 'px;--sy1:' + y1 + 'px;' +
+        '--sx2:' + x2 + 'px;--sy2:' + y2 + 'px;' +
+        '--sx3:' + x3 + 'px;--sy3:' + y3 + 'px;' +
+        '--sx4:' + x4 + 'px;--sy4:' + y4 + 'px;' +
+        'animation-duration:' + duration + 's;' +
+        'animation-delay:' + delay + 's;';
+
+      container.appendChild(spark);
     }
 
     setTimeout(function() {
-      container.style.transition = 'opacity 2.5s';
+      container.style.transition = 'opacity 1.5s';
       container.style.opacity = '0';
-    }, 9000);
+    }, 4000);
   }
 
   function personalizeForGuest(guest) {
@@ -2952,20 +2916,6 @@
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
-
-  var musicToggleBtn = document.getElementById('musicToggle');
-  var bgMusicEl = document.getElementById('bgMusic');
-  if (musicToggleBtn && bgMusicEl) {
-    musicToggleBtn.addEventListener('click', function() {
-      if (bgMusicEl.paused) {
-        bgMusicEl.play();
-        musicToggleBtn.textContent = '🎵';
-      } else {
-        bgMusicEl.pause();
-        musicToggleBtn.textContent = '🔇';
-      }
-    });
-  }
 
   initPage();
 })();
