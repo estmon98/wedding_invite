@@ -106,27 +106,42 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
       text-align: center;
       padding: 80px 24px 60px;
       position: relative;
       overflow: hidden;
-      background:
-        linear-gradient(180deg, rgba(250,246,241,0) 0%, rgba(250,246,241,0.3) 50%, var(--color-bg) 100%),
-        url('images/1383.JPEG') center 20%/cover no-repeat;
+      background: var(--color-bg);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('images/1383.JPEG') center top/cover no-repeat;
+      filter: grayscale(100%);
+      z-index: 0;
     }
     .hero::before {
       content: '';
       position: absolute;
       inset: 0;
+      z-index: 1;
       background:
-        radial-gradient(ellipse at center, transparent 30%, rgba(61,50,41,0.06) 100%),
-        linear-gradient(180deg, rgba(250,246,241,0.3) 0%, rgba(250,246,241,0.55) 50%, rgba(250,246,241,0.7) 100%);
+        radial-gradient(ellipse at center, transparent 20%, rgba(40,32,24,0.15) 100%),
+        linear-gradient(180deg, rgba(250,246,241,0.45) 0%, rgba(250,246,241,0.65) 50%, rgba(250,246,241,0.85) 100%);
     }
     .hero-content {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       max-width: 700px;
+      background: rgba(250,246,241,0.4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 36px 36px;
+      border: 1px solid rgba(255,255,255,0.3);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+      margin-top: auto;
     }
     .hero-date-top {
       font-family: var(--font-body);
@@ -885,6 +900,7 @@
     /* Phone */
     @media (max-width: 480px) {
       .hero { padding: 60px 16px 40px; min-height: 100svh; }
+      .hero-content { padding: 32px 20px; }
       .hero h1 { font-size: clamp(2rem, 10vw, 2.8rem); }
       .hero-subtitle { font-size: 0.9rem; margin: 12px 0 28px; }
       .hero-date-top { font-size: 0.65rem; letter-spacing: 0.25em; margin-bottom: 16px; }
@@ -1075,6 +1091,9 @@
     .envelope-overlay.zoom-transition {
       background: transparent;
       transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    .envelope-overlay.fade-to-white {
+      transition: none;
     }
 
     /* Floating golden particles */
@@ -1421,36 +1440,55 @@
       .env.phase-rise .env-letter { width: min(70vw, 520px); padding: 48px 44px; }
     }
 
-    /* Pre-zoom: fade letter content before the zoom */
+    /* Pre-zoom: fade letter content + gentle scale before transition */
     .env.phase-rise.phase-pre-zoom .env-letter > * {
       opacity: 0 !important;
-      transform: translateY(-10px) !important;
-      transition: opacity 0.35s ease, transform 0.35s ease !important;
+      transform: translateY(-8px) scale(0.97) !important;
+      transition: opacity 0.5s ease, transform 0.5s ease !important;
+    }
+    .env.phase-rise.phase-pre-zoom .env-letter::before {
+      opacity: 0 !important;
+      transition: opacity 0.4s ease !important;
+    }
+    .env.phase-rise.phase-pre-zoom .env-letter {
+      transform: translate(-50%, -50%) scale(1.03);
+      box-shadow: 0 30px 100px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.1);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease !important;
     }
 
-    /* Phase 2: letter zooms to fill screen for transition */
+    /* Phase 2: letter dissolves into white screen wipe */
     .env.phase-zoom .env-letter {
       position: fixed;
       left: 50%;
       top: 50%;
-      width: 100vw;
-      height: 100vh;
+      transform: translate(-50%, -50%) scale(1.1);
+      opacity: 0;
+      width: min(86vw, 420px);
       max-height: none;
-      border-radius: 0;
       z-index: 100;
-      transform: translate(-50%, -50%);
-      background: var(--color-bg);
-      box-shadow: none;
-      transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1), height 1.2s cubic-bezier(0.22, 1, 0.36, 1), border-radius 1.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1.2s cubic-bezier(0.22, 1, 0.36, 1), background 1.2s cubic-bezier(0.22, 1, 0.36, 1), padding 1.2s cubic-bezier(0.22, 1, 0.36, 1), max-height 0s;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
       padding: 0;
       overflow: hidden;
     }
-    .env.phase-zoom .env-letter::before { opacity: 0; transition: opacity 0.3s ease; }
-    .env.phase-zoom .env-letter > * { opacity: 0; transition: opacity 0.2s ease; }
+    .env.phase-zoom .env-letter > * { opacity: 0; }
+    .env.phase-zoom .env-letter::before { opacity: 0; }
     .env.phase-zoom .env-back,
     .env.phase-zoom .env-inner-v,
-    .env.phase-zoom .env-liner { opacity: 0 !important; filter: blur(10px); transition: all 0.5s ease; }
+    .env.phase-zoom .env-liner { opacity: 0 !important; transition: opacity 0.3s ease; }
     .env.phase-zoom .env-flap { opacity: 0 !important; transition: opacity 0.3s ease; }
+
+    .envelope-overlay.fade-to-white::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: var(--color-bg);
+      z-index: 200;
+      animation: whiteWipe 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes whiteWipe {
+      0%   { opacity: 0; }
+      100% { opacity: 1; }
+    }
 
     .env-letter-label {
       font-family: var(--font-body);
@@ -1714,10 +1752,10 @@
     .env-guest-name-text {
       font-family: var(--font-display);
       font-size: clamp(1.3rem, 3.5vw, 1.85rem);
-      font-weight: 300;
+      font-weight: 400;
       font-style: italic;
-      color: #FAF3E6;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.4), 0 0 20px rgba(0,0,0,0.2);
+      color: #3C2A1A;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.3);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -2010,7 +2048,7 @@
         <div class="env-letter">
           <div class="env-letter-label">Invitación de Boda</div>
           <div class="env-letter-greeting" id="letterGreeting">Hola...</div>
-          <div class="env-letter-sub">te invitamos a celebrar</div>
+          <div class="env-letter-sub" id="letterSub">¡Nos casamos y queremos celebrarlo contigo!</div>
           <div class="env-letter-line"></div>
           <div class="env-letter-couple">Maria Luisa <span class="amp">&amp;</span> Esteban</div>
           <div class="env-letter-date">28 de Mayo de 2027 · Medellín</div>
@@ -2083,8 +2121,8 @@
     <svg class="hero-botanical hero-botanical-tl" width="120" height="240" viewBox="0 0 120 240" fill="none"><path d="M60 235C58 200 50 165 40 135C30 105 25 80 33 52C41 25 55 8 60 0" stroke="#7A8B6F" stroke-width="1" opacity="0.4"/><path d="M40 135C28 127 15 132 13 143C22 135 34 133 40 135Z" fill="#7A8B6F" opacity="0.5"/><path d="M33 95C45 85 58 89 60 101C50 94 41 92 33 95Z" fill="#7A8B6F" opacity="0.45"/><path d="M33 52C21 44 9 49 7 60C16 52 27 50 33 52Z" fill="#7A8B6F" opacity="0.5"/><path d="M46 175C58 167 70 171 72 183C62 175 53 173 46 175Z" fill="#7A8B6F" opacity="0.45"/><path d="M52 210C40 202 28 206 26 218C35 210 47 208 52 210Z" fill="#7A8B6F" opacity="0.5"/></svg>
     <svg class="hero-botanical hero-botanical-br" width="120" height="240" viewBox="0 0 120 240" fill="none"><path d="M60 235C58 200 50 165 40 135C30 105 25 80 33 52C41 25 55 8 60 0" stroke="#7A8B6F" stroke-width="1" opacity="0.4"/><path d="M40 135C28 127 15 132 13 143C22 135 34 133 40 135Z" fill="#7A8B6F" opacity="0.5"/><path d="M33 95C45 85 58 89 60 101C50 94 41 92 33 95Z" fill="#7A8B6F" opacity="0.45"/><path d="M33 52C21 44 9 49 7 60C16 52 27 50 33 52Z" fill="#7A8B6F" opacity="0.5"/><path d="M46 175C58 167 70 171 72 183C62 175 53 173 46 175Z" fill="#7A8B6F" opacity="0.45"/><path d="M52 210C40 202 28 206 26 218C35 210 47 208 52 210Z" fill="#7A8B6F" opacity="0.5"/></svg>
     <div class="hero-content">
-      <p class="hero-date-top fade-in">Nos Casamos</p>
       <div class="guest-badge" id="guestBadge" style="display:none;"></div>
+      <p class="hero-date-top fade-in" id="heroSubline">¡Nos casamos y queremos celebrarlo contigo!</p>
       <h1 class="fade-in">
         Maria Luisa
         <span class="ampersand">&amp;</span>
@@ -2571,10 +2609,10 @@
         displayName = guest.names.split(' ').slice(0, 2).join(' ');
         envelopeName = guest.names;
       }
-      letterGreeting.textContent = 'Hola, ' + displayName;
+      letterGreeting.textContent = guest.greeting;
       envGuestText.textContent = envelopeName;
     } else {
-      letterGreeting.textContent = 'Estás cordialmente invitado(a)';
+      letterGreeting.textContent = 'Querido(a) invitado(a)';
       envGuestName.style.display = 'none';
     }
 
@@ -2585,24 +2623,26 @@
       if (entering) return;
       entering = true;
 
-      // Step 1: fade out letter content + controls
+      // Step 1: fade out letter content + gentle scale up
       env.classList.add('phase-pre-zoom');
+      cta.style.transition = 'opacity 0.5s ease';
       cta.style.opacity = '0';
       cta.style.pointerEvents = 'none';
-      document.getElementById('envSoundToggle').style.opacity = '0';
+      var soundToggle = document.getElementById('envSoundToggle');
+      if (soundToggle) { soundToggle.style.transition = 'opacity 0.3s'; soundToggle.style.opacity = '0'; }
 
-      // Step 2: zoom letter to fill screen
+      // Step 2: letter fades out + white screen wipe
       setTimeout(function() {
         env.classList.add('phase-zoom');
-        overlay.classList.add('zoom-transition');
-      }, 450);
+        overlay.classList.add('fade-to-white');
+      }, 600);
 
       // Step 3: dismiss overlay, reveal site
       setTimeout(function() {
         overlay.classList.add('dismissed');
         document.body.style.overflow = '';
         document.getElementById('sparkleContainer').innerHTML = '';
-      }, 1800);
+      }, 1600);
 
     }
 
